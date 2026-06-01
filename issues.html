@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تقرير مفارقات البيانات - لجنة التحول الرقمي</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{font-family:'Tajawal',sans-serif}body{background:#f1f5f9}
+.issue-sev-critical{background:#fee2e2;color:#991b1b;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:600;display:inline-block}
+.issue-sev-high{background:#fef3c7;color:#92400e;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:600;display:inline-block}
+.issue-sev-medium{background:#dbeafe;color:#1e40af;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:600;display:inline-block}
+.issue-sev-low{background:#f3f4f6;color:#475569;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:600;display:inline-block}
+.missing-badge{background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;display:inline-block;margin-left:4px}
+.status-completed{background:#d1fae5;color:#065f46}.status-inprogress{background:#dbeafe;color:#1e40af}
+.status-close{background:#fef3c7;color:#92400e}.status-delayed{background:#fee2e2;color:#991b1b}
+.status-notstarted{background:#f1f5f9;color:#475569}.status-other{background:#f3f4f6;color:#6b7280}
+.text-xs-px-2{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;display:inline-block}
+.priority-vh{background:#fee2e2;color:#991b1b}.priority-h{background:#fef3c7;color:#92400e}
+.priority-m{background:#dbeafe;color:#1e40af}.priority-l{background:#d1fae5;color:#065f46}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:#f1f5f9}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+</style>
+</head>
+<body class="min-h-screen">
+
+<header class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="max-w-[1600px] mx-auto px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <a href="index.html" class="flex items-center gap-2 text-slate-600 hover:text-emerald-600 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+                <span class="text-sm font-bold">العودة للداش بورد</span>
+            </a>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="text-center">
+                <h1 class="text-lg font-extrabold text-slate-900">تقرير مفارقات البيانات</h1>
+                <p class="text-xs text-slate-500">أخطاء إدخال وعدم توافق — يتطلب تصحيحاً</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 flex items-center justify-center">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
+            </div>
+        </div>
+    </div>
+</header>
+
+<section class="max-w-[1600px] mx-auto px-6 mt-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-red-50 rounded-2xl p-5 border border-red-100">
+            <p class="text-xs text-red-700 font-bold mb-1">حرج — متأخرة</p>
+            <p class="text-3xl font-black text-red-600" id="issuesCritical">0</p>
+        </div>
+        <div class="bg-amber-50 rounded-2xl p-5 border border-amber-100">
+            <p class="text-xs text-amber-700 font-bold mb-1">عالي — منتهية غير مكتملة</p>
+            <p class="text-3xl font-black text-amber-600" id="issuesHigh">0</p>
+        </div>
+        <div class="bg-blue-50 rounded-2xl p-5 border border-blue-100">
+            <p class="text-xs text-blue-700 font-bold mb-1">متوسط — حالة غير مطابقة</p>
+            <p class="text-3xl font-black text-blue-600" id="issuesMedium">0</p>
+        </div>
+        <div class="bg-slate-100 rounded-2xl p-5 border border-slate-200">
+            <p class="text-xs text-slate-700 font-bold mb-1">منخفض — بيانات ناقصة</p>
+            <p class="text-3xl font-black text-slate-600" id="issuesLow">0</p>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm overflow-hidden border-t-4 border-rose-500 mb-6">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-base font-bold text-slate-900" id="issuesTitle">قائمة المفارقات</h3>
+            <span class="text-lg font-black text-rose-600" id="issuesCount">0</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="bg-rose-50 border-b border-rose-100">
+                        <th class="px-4 py-3 text-right font-bold text-rose-800 text-xs">#</th>
+                        <th class="px-4 py-3 text-right font-bold text-rose-800 text-xs">المهمة</th>
+                        <th class="px-4 py-3 text-right font-bold text-rose-800 text-xs">نوع المفارقة</th>
+                        <th class="px-4 py-3 text-right font-bold text-rose-800 text-xs">التفاصيل</th>
+                        <th class="px-4 py-3 text-right font-bold text-rose-800 text-xs">الحالة</th>
+                        <th class="px-4 py-3 text-right font-bold text-rose-800 text-xs">الإنجاز</th>
+                        <th class="px-4 py-3 text-right font-bold text-rose-800 text-xs">الأولوية</th>
+                    </tr>
+                </thead>
+                <tbody id="issuesTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm overflow-hidden border-t-4 border-amber-400 mb-8">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <h3 class="text-base font-bold text-slate-900">البيانات الناقصة</h3>
+                <p class="text-xs text-slate-500">حقول غير مكتملة في بطاقات المهام</p>
+            </div>
+            <span class="text-lg font-black text-amber-600" id="missingCount">0</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="bg-amber-50 border-b border-amber-100">
+                        <th class="px-4 py-3 text-right font-bold text-amber-800 text-xs">#</th>
+                        <th class="px-4 py-3 text-right font-bold text-amber-800 text-xs">المهمة</th>
+                        <th class="px-4 py-3 text-right font-bold text-amber-800 text-xs">الإدارة</th>
+                        <th class="px-4 py-3 text-right font-bold text-amber-800 text-xs">الحالة</th>
+                        <th class="px-4 py-3 text-right font-bold text-amber-800 text-xs">الحقول الناقصة</th>
+                    </tr>
+                </thead>
+                <tbody id="missingTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<footer class="max-w-[1600px] mx-auto px-6 mt-8 pb-8 text-center">
+    <p class="text-xs text-slate-500">داش بورد لجنة التحول الرقمي - تم التحديث: 31 مايو 2026</p>
+</footer>
+
+<script src="tasks_data.js?v=3"></script>
+<script src="issues_data.js?v=3"></script>
+<script>
+const severityBadge = {
+    'حرج': { cls: 'issue-sev-critical', label: 'متأخرة' },
+    'عالي': { cls: 'issue-sev-high', label: 'منتهية غير مكتملة' },
+    'متوسط': { cls: 'issue-sev-medium', label: 'حالة غير مطابقة' },
+    'منخفض': { cls: 'issue-sev-low', label: 'بيانات ناقصة' }
+};
+
+function getStatusClass(st) {
+    var map = { 'تم': 'status-completed', 'التطوير': 'status-inprogress', 'الاختبار ومعالجة الملاحظات': 'status-close', 'الاطلاق': 'status-close', 'معلق': 'status-delayed', 'جمع المتطلبات والتحليل': 'status-notstarted', 'لم تبدأ': 'status-notstarted' };
+    return map[st] || 'status-other';
+}
+
+function getPriorityClass(p) {
+    var map = { 'Very High': 'priority-vh', 'High': 'priority-h', 'Medium': 'priority-m', 'Low': 'priority-l', 'Very Low': 'priority-vl' };
+    return map[p] || 'priority-m';
+}
+
+function initIssues() {
+    // Issues
+    if (typeof ISSUES !== 'undefined') {
+        document.getElementById('issuesCount').textContent = ISSUES.length;
+        document.getElementById('issuesCritical').textContent = ISSUES.filter(function(i) { return i.severity === 'حرج'; }).length;
+        document.getElementById('issuesHigh').textContent = ISSUES.filter(function(i) { return i.severity === 'عالي'; }).length;
+        document.getElementById('issuesMedium').textContent = ISSUES.filter(function(i) { return i.severity === 'متوسط'; }).length;
+        document.getElementById('issuesLow').textContent = ISSUES.filter(function(i) { return i.severity === 'منخفض'; }).length;
+
+        document.getElementById('issuesTableBody').innerHTML = ISSUES.map(function(i) {
+            var sev = severityBadge[i.severity] || severityBadge['منخفض'];
+            return '<tr class="border-b border-rose-50 hover:bg-rose-50/20 transition-colors">' +
+                '<td class="px-4 py-3 text-xs font-bold text-rose-600">' + i.id + '</td>' +
+                '<td class="px-4 py-3"><p class="text-sm font-medium text-slate-900 max-w-[240px] truncate" title="' + i.title.replace(/"/g, '&quot;') + '">' + i.title + '</p></td>' +
+                '<td class="px-4 py-3"><span class="' + sev.cls + '">' + sev.label + '</span></td>' +
+                '<td class="px-4 py-3 text-xs text-slate-600 max-w-[260px] leading-relaxed">' + i.issue_desc + '</td>' +
+                '<td class="px-4 py-3"><span class="text-xs px-2 py-0.5 rounded-full ' + getStatusClass(i.status) + '">' + i.status + '</span></td>' +
+                '<td class="px-4 py-3 text-xs font-bold text-slate-700">' + i.completed + '%</td>' +
+                '<td class="px-4 py-3"><span class="text-xs-px-2 ' + getPriorityClass(i.severity === 'حرج' ? 'Very High' : i.severity === 'عالي' ? 'High' : 'Medium') + '">' + i.severity + '</span></td>' +
+            '</tr>';
+        }).join('');
+    }
+
+    // Missing Data
+    if (typeof MISSING_DATA !== 'undefined') {
+        document.getElementById('missingCount').textContent = MISSING_DATA.length;
+        document.getElementById('missingTableBody').innerHTML = MISSING_DATA.map(function(t) {
+            var badges = t.missing_fields.map(function(f) { return '<span class="missing-badge">' + f + '</span>'; }).join('');
+            return '<tr class="border-b border-amber-50 hover:bg-amber-50/20 transition-colors">' +
+                '<td class="px-4 py-3 text-xs font-bold text-amber-700">' + t.id + '</td>' +
+                '<td class="px-4 py-3"><p class="text-sm font-medium text-slate-900 max-w-[280px] truncate">' + t.title + '</p></td>' +
+                '<td class="px-4 py-3 text-xs text-slate-600 max-w-[140px] truncate">' + t.department + '</td>' +
+                '<td class="px-4 py-3"><span class="text-xs px-2 py-0.5 rounded-full ' + getStatusClass(t.status) + '">' + t.status + '</span></td>' +
+                '<td class="px-4 py-3">' + badges + '</td>' +
+            '</tr>';
+        }).join('');
+    }
+}
+
+window.addEventListener('DOMContentLoaded', initIssues);
+</script>
+
+</body>
+</html>

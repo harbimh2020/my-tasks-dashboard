@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>داش بورد لجنة التحول الرقمي</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{font-family:'Tajawal',sans-serif}body{background:#f1f5f9}
+.glass{background:rgba(255,255,255,.92);backdrop-filter:blur(12px)}
+.card-hover{transition:all .3s ease}
+.card-hover:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.08)}
+.kpi-card{position:relative;overflow:hidden}
+.kpi-card::before{content:'';position:absolute;top:0;right:0;width:4px;height:100%}
+.kpi-card.total::before{background:linear-gradient(to bottom,#8b5cf6,#7c3aed)}
+.kpi-card.completed::before{background:linear-gradient(to bottom,#10b981,#059669)}
+.kpi-card.inprogress::before{background:linear-gradient(to bottom,#0ea5e9,#0284c7)}
+.kpi-card.close::before{background:linear-gradient(to bottom,#f59e0b,#d97706)}
+.kpi-card.notstarted::before{background:linear-gradient(to bottom,#94a3b8,#64748b)}
+.kpi-card.delayed::before{background:linear-gradient(to bottom,#ef4444,#dc2626)}
+.animate-fade-in{animation:fadeIn .5s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.priority-badge{padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.priority-vh{background:#fee2e2;color:#991b1b}.priority-h{background:#fef3c7;color:#92400e}
+.priority-m{background:#dbeafe;color:#1e40af}.priority-l{background:#d1fae5;color:#065f46}
+.priority-vl{background:#f3f4f6;color:#374151}
+.status-completed{background:#d1fae5;color:#065f46}.status-inprogress{background:#dbeafe;color:#1e40af}
+.status-close{background:#fef3c7;color:#92400e}.status-delayed{background:#fee2e2;color:#991b1b}
+.status-notstarted{background:#f1f5f9;color:#475569}.status-other{background:#f3f4f6;color:#6b7280}
+.filter-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 12px center;background-size:16px;padding-left:40px}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:#f1f5f9}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}::-webkit-scrollbar-thumb:hover{background:#94a3b8}
+</style>
+</head>
+<body class="min-h-screen">
+<header class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="max-w-[1600px] mx-auto px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center shadow-lg">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </div>
+            <div>
+                <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">لوحة تحكم المهام</h1>
+                <p class="text-sm text-slate-500">لجنة التحول الرقمي | الخدمات الرقمية</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="text-left">
+                <p class="text-xs text-slate-500">تاريخ التحديث</p>
+                <p class="text-sm font-bold text-slate-900">21 مايو 2026</p>
+            </div>
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-sky-400 to-sky-600 flex items-center justify-center text-white font-bold text-sm">RC</div>
+        </div>
+    </div>
+</header>
+
+<section class="max-w-[1600px] mx-auto px-6 mt-6">
+    <div class="glass rounded-2xl shadow-sm p-4 border border-white/50">
+        <div class="flex flex-wrap items-end gap-4">
+            <div class="flex-1 min-w-[160px]">
+                <label class="block text-xs font-bold text-slate-500 mb-1">اللجنة</label>
+                <select id="filterLajna" onchange="filterTasks()" class="filter-select w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                    <option value="all">جميع اللجان</option>
+                    <option value="لجنة التحول الرقمي" selected>لجنة التحول الرقمي</option>
+                </select>
+            </div>
+            <div class="flex-1 min-w-[160px]">
+                <label class="block text-xs font-bold text-slate-500 mb-1">الربع المستهدف</label>
+                <select id="filterQuarter" onchange="filterTasks()" class="filter-select w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                    <option value="all">جميع الأرباع</option>
+                    <option value="Q1">الربع الأول</option>
+                    <option value="Q2">الربع الثاني</option>
+                    <option value="Q3">الربع الثالث</option>
+                    <option value="Q4">الربع الرابع</option>
+                </select>
+            </div>
+            <div class="flex-1 min-w-[160px]">
+                <label class="block text-xs font-bold text-slate-500 mb-1">الإدارة</label>
+                <select id="filterDept" onchange="filterTasks()" class="filter-select w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                    <option value="all">جميع الإدارات</option>
+                    <option value="خدمات تقنية المعلومات المشتركه">خدمات تقنية المعلومات المشتركة</option>
+                    <option value="حلول الأعمال">حلول الأعمال</option>
+                    <option value="تقنية المعلومات الصحية">تقنية المعلومات الصحية</option>
+                    <option value="حلول التعليم">حلول التعليم</option>
+                </select>
+            </div>
+            <div class="flex-1 min-w-[160px]">
+                <label class="block text-xs font-bold text-slate-500 mb-1">التصنيف</label>
+                <select id="filterCategory" onchange="filterTasks()" class="filter-select w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                    <option value="all">جميع التصنيفات</option>
+                    <option value="منتهية">منتهية</option>
+                    <option value="قيد التنفيذ">قيد التنفيذ</option>
+                    <option value="قريبة من الانتهاء">قريبة من الانتهاء</option>
+                    <option value="لم تبدأ">لم تبدأ</option>
+                    <option value="متأخرة">متأخرة</option>
+                </select>
+            </div>
+            <button onclick="resetFilters()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-5 py-2.5 rounded-xl text-sm font-bold transition-colors flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                إعادة ضبط
+            </button>
+        </div>
+    </div>
+</section>
+
+<section class="max-w-[1600px] mx-auto px-6 mt-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+        <div class="kpi-card total bg-white rounded-2xl p-5 shadow-sm card-hover">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-slate-500">إجمالي المهام</span>
+                <div class="w-8 h-8 rounded-lg bg-violet-100 flex items-center justify-center"><svg class="w-4 h-4 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg></div>
+            </div>
+            <p class="text-3xl font-black text-slate-900" id="kpiTotal">0</p>
+            <p class="text-xs text-slate-500 mt-1">مهمة مسجلة</p>
+        </div>
+        <div class="kpi-card completed bg-white rounded-2xl p-5 shadow-sm card-hover">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-slate-500">المنتهية</span>
+                <div class="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center"><svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+            </div>
+            <p class="text-3xl font-black text-emerald-600" id="kpiCompleted">0</p>
+            <p class="text-xs text-emerald-600/70 mt-1 font-medium" id="kpiCompletedPct">0%</p>
+        </div>
+        <div class="kpi-card inprogress bg-white rounded-2xl p-5 shadow-sm card-hover">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-slate-500">قيد التنفيذ</span>
+                <div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center"><svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div>
+            </div>
+            <p class="text-3xl font-black text-blue-600" id="kpiInProgress">0</p>
+            <p class="text-xs text-blue-600/70 mt-1 font-medium" id="kpiInProgressPct">0%</p>
+        </div>
+        <div class="kpi-card close bg-white rounded-2xl p-5 shadow-sm card-hover">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-slate-500">قريبة من الانتهاء</span>
+                <div class="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center"><svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
+            </div>
+            <p class="text-3xl font-black text-amber-600" id="kpiClose">0</p>
+            <p class="text-xs text-amber-600/70 mt-1 font-medium" id="kpiClosePct">0%</p>
+        </div>
+        <div class="kpi-card notstarted bg-white rounded-2xl p-5 shadow-sm card-hover">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-slate-500">لم تبدأ</span>
+                <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center"><svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg></div>
+            </div>
+            <p class="text-3xl font-black text-slate-500" id="kpiNotStarted">0</p>
+            <p class="text-xs text-slate-500/70 mt-1 font-medium" id="kpiNotStartedPct">0%</p>
+        </div>
+        <div class="kpi-card delayed bg-white rounded-2xl p-5 shadow-sm card-hover">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold text-slate-500">متأخرة</span>
+                <div class="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center"><svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg></div>
+            </div>
+            <p class="text-3xl font-black text-red-600" id="kpiDelayed">0</p>
+            <p class="text-xs text-red-600/70 mt-1 font-medium" id="kpiDelayedPct">0%</p>
+        </div>
+    </div>
+</section>
+
+<section class="max-w-[1600px] mx-auto px-6 mt-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl shadow-sm p-6 card-hover">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-slate-900">توزيع المهام حسب الحالة</h3>
+                <span class="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded-lg">نظرة عامة</span>
+            </div>
+            <div class="relative h-56"><canvas id="categoryChart"></canvas></div>
+            <div class="grid grid-cols-3 gap-2 mt-4" id="categoryLegend"></div>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm p-6 card-hover">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-slate-900">المهام حسب الربع المستهدف</h3>
+                <span class="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded-lg">2026</span>
+            </div>
+            <div class="relative h-56"><canvas id="quarterChart"></canvas></div>
+            <div class="flex items-center justify-between mt-4 px-2">
+                <div class="text-center"><p class="text-xs text-slate-500">Q1</p><p class="text-lg font-bold text-emerald-600" id="q1Count">-</p></div>
+                <div class="text-center"><p class="text-xs text-slate-500">Q2</p><p class="text-lg font-bold text-blue-600" id="q2Count">-</p></div>
+                <div class="text-center"><p class="text-xs text-slate-500">Q3</p><p class="text-lg font-bold text-amber-600" id="q3Count">-</p></div>
+                <div class="text-center"><p class="text-xs text-slate-500">Q4</p><p class="text-lg font-bold text-violet-600" id="q4Count">-</p></div>
+            </div>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm p-6 card-hover">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-slate-900">معدل الإنجاز حسب الربع</h3>
+                <span class="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded-lg">% الإنجاز</span>
+            </div>
+            <div class="relative h-56"><canvas id="completionChart"></canvas></div>
+            <div class="mt-4 space-y-2">
+                <div class="flex items-center gap-2"><div class="w-3 h-3 rounded bg-emerald-500"></div><span class="text-xs text-slate-500">Q1: معدل إنجاز ممتاز</span></div>
+                <div class="flex items-center gap-2"><div class="w-3 h-3 rounded bg-blue-500"></div><span class="text-xs text-slate-500">Q2: قيد التقدم بنسبة جيدة</span></div>
+                <div class="flex items-center gap-2"><div class="w-3 h-3 rounded bg-amber-500"></div><span class="text-xs text-slate-500">Q3 & Q4: بداية مبكرة</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="max-w-[1600px] mx-auto px-6 mt-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl shadow-sm p-6 card-hover">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-slate-900">المهام حسب الإدارة</h3>
+                <span class="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded-lg">5 إدارات</span>
+            </div>
+            <div class="relative h-60"><canvas id="departmentChart"></canvas></div>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm p-6 card-hover">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-slate-900">الأولويات والحالات التفصيلية</h3>
+                <div class="flex gap-2">
+                    <button onclick="toggleDetailView('priority')" id="btnPriority" class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-white transition-colors">الأولوية</button>
+                    <button onclick="toggleDetailView('status')" id="btnStatus" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-200 text-slate-600 transition-colors">الحالة التفصيلية</button>
+                </div>
+            </div>
+            <div class="relative h-60"><canvas id="detailChart"></canvas></div>
+        </div>
+    </div>
+</section>
+
+<section class="max-w-[1600px] mx-auto px-6 mt-6 mb-8">
+    <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">قائمة المهام التفصيلية</h3>
+                    <p class="text-xs text-slate-500" id="tableSubtitle">عرض جميع المهام</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="relative">
+                    <input type="text" id="searchInput" oninput="filterTasks()" placeholder="بحث في المهام..." class="w-64 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 pr-10 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                    <svg class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </div>
+                <button onclick="exportToExcel()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2.5 rounded-xl text-sm font-bold transition-colors flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    تصدير
+                </button>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-100">
+                        <th class="px-4 py-3 text-right font-bold text-slate-600 text-xs">#</th>
+                        <th class="px-4 py-3 text-right font-bold text-slate-600 text-xs">المهمة</th>
+                        <th class="px-4 py-3 text-right font-bold text-slate-600 text-xs">التصنيف</th>
+                        <th class="px-4 py-3 text-right font-bold text-slate-600 text-xs">الحالة التفصيلية</th>
+                        <th class="px-4 py-3 text-right font-bold text-slate-600 text-xs">الربع</th>
+                        <th class="px-4 py-3 text-right font-bold text-slate-600 text-xs">الأولوية</th>
+                        <th class="px-4 py-3 text-right font-bold text-slate-600 text-xs">الإدارة</th>
+                        <th class="px-4 py-3 text-right font-bold text-slate-600 text-xs">الإنجاز</th>
+                        <th class="px-4 py-3 text-right font-bold text-slate-600 text-xs">نهاية المهمة</th>
+                    </tr>
+                </thead>
+                <tbody id="tasksTableBody"></tbody>
+            </table>
+        </div>
+        <div class="p-4 border-t border-slate-100 flex items-center justify-between">
+            <p class="text-xs text-slate-500" id="tasksCount">-</p>
+            <div class="flex items-center gap-1" id="pagination"></div>
+        </div>
+    </div>
+</section>
+
+<footer class="max-w-[1600px] mx-auto px-6 pb-8 text-center">
+    <p class="text-xs text-slate-500">داش بورد لجنة التحول الرقمي - تم التحديث: 21 مايو 2026</p>
+</footer>
+
+<script>
+const TASKS=[{"id": "5915", "title": "طلب حافلة مؤقتة", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-12-31", "end_date": "2026-03-28", "channel": "منصة يسير", "task_type": "تحسين", "beneficiary": "داخلي"}, {"id": "5916", "title": "طلب إضافة أو تغيير مستخدمي المركبة", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-12-31", "end_date": "2026-03-28", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "5917", "title": "طلب مفتاح احتياطي للمركبة", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-12-31", "end_date": "2026-03-28", "channel": "منصة يسير", "task_type": "تحسين", "beneficiary": "داخلي"}, {"id": "5918", "title": "طلب إعادة مركبة", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-12-31", "end_date": "2026-03-28", "channel": "منصة يسير", "task_type": "تحسين", "beneficiary": "داخلي"}, {"id": "5919", "title": "طلب تفويض خارجي للمركبة", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-03-31", "end_date": "2026-03-28", "channel": "منصة يسير", "task_type": "تحسين", "beneficiary": "داخلي"}, {"id": "5920", "title": "طلب معدة مؤقت", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-12-31", "end_date": "2026-03-28", "channel": "منصة يسير", "task_type": "تحسين", "beneficiary": "داخلي"}, {"id": "6020", "title": "خدمة إصدار الإجازات المرضية للمرافقين وإصدار مشهد مراجعة", "status": "التطوير", "project_status": "تحت التنفيذ", "priority": "Low", "quarter": "Q3", "completed": 88.0, "department": "تقنية المعلومات الصحية", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2025-03-10", "end_date": "", "channel": "", "task_type": "جديد", "beneficiary": "داخلي/ خارجي"}, {"id": "6023", "title": "تطوير شاشة مؤشرات الأداء الرئيسية للإدارة العامة للتعليم", "status": "جمع المتطلبات والتحليل", "project_status": "تحت التنفيذ", "priority": "Medium", "quarter": "Q3", "completed": 10.0, "department": "حلول التعليم", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2025-09-30", "end_date": "2026-08-10", "channel": "لا ينطبق", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "6030", "title": "طلب التخطيط الإرشادي", "status": "تم", "project_status": "تحت التنفيذ", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-11-24", "end_date": "2026-04-29", "channel": "نظام المشاريع الرأسمالية", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "6508", "title": "طلب العمل المساحي", "status": "تم", "project_status": "تحت التنفيذ", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-11-24", "end_date": "2026-04-29", "channel": "نظام المشاريع الرأسمالية", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "8111", "title": "تطبيق مدينتي على الأجهزة الذكية -المقاولين", "status": "الاختبار ومعالجة الملاحظات", "project_status": "تحت التنفيذ", "priority": "Medium", "quarter": "Q1", "completed": 95.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "قريبة من الانتهاء", "start_date": "2025-12-31", "end_date": "2026-04-29", "channel": "نظام مدينتي", "task_type": "جديد", "beneficiary": "داخلي/ خارجي"}, {"id": "9310", "title": "خدمة إرسال طلبات الموافقات الطبية المسبقة عبر النظام الطبي", "status": "التطوير", "project_status": "تم الانتهاء", "priority": "Medium", "quarter": "Q2", "completed": 60.0, "department": "تقنية المعلومات الصحية", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2025-05-31", "end_date": "2026-10-27", "channel": "", "task_type": "جديد", "beneficiary": "داخلي/ خارجي"}, {"id": "11573", "title": "خدمة تحويل عدادات الخدمات (الكهرباء/المياه)", "status": "الاطلاق", "project_status": "لا ينطبق", "priority": "High", "quarter": "Q1", "completed": 96.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "قريبة من الانتهاء", "start_date": "2025-07-23", "end_date": "2026-04-29", "channel": "منصة يسير", "task_type": "تحسين", "beneficiary": "داخلي/ خارجي"}, {"id": "20322", "title": "توحيد نظام المعلومات الجغرافي", "status": "التطوير", "project_status": "تحت التنفيذ", "priority": "High", "quarter": "Q3", "completed": 59.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2025-12-08", "end_date": "2026-10-29", "channel": "نظام المعلومات الجغرافية", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "20324", "title": "خدمة طلب تقديم التقارير البيئية والإشعارات (البلاغات البيئية)", "status": "الاختبار ومعالجة الملاحظات", "project_status": "تحت التنفيذ", "priority": "Medium", "quarter": "Q2", "completed": 80.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2025-12-15", "end_date": "2026-06-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "20325", "title": "خدمة طلب إصدار/تجديد تراخيص مقدم الخدمات البيئية", "status": "الاختبار ومعالجة الملاحظات", "project_status": "تحت التنفيذ", "priority": "Medium", "quarter": "Q2", "completed": 80.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-01-17", "end_date": "2026-06-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "20326", "title": "خدمة طلب فسح النفايات الصناعية", "status": "الاختبار ومعالجة الملاحظات", "project_status": "تحت التنفيذ", "priority": "Medium", "quarter": "Q2", "completed": 80.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-03-23", "end_date": "2026-06-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "20327", "title": "خدمة طلب البيانات البيئية", "status": "الاختبار ومعالجة الملاحظات", "project_status": "تحت التنفيذ", "priority": "Medium", "quarter": "Q2", "completed": 80.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-04-27", "end_date": "2026-06-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "20328", "title": "خدمة طلب ضبط المخالفات وايقاع العقوبات (الغرامات البيئية)", "status": "جمع المتطلبات والتحليل", "project_status": "تحت التنفيذ", "priority": "Medium", "quarter": "Q4", "completed": 30.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-05-25", "end_date": "2026-12-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "20329", "title": "خدمة طلب التجاوز المؤقت للمقاييس البيئية أو الإعفاء من الاشتراطات واللوائح البيئية", "status": "التطوير", "project_status": "تحت التنفيذ", "priority": "Medium", "quarter": "Q4", "completed": 40.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-05-24", "end_date": "2026-12-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "20330", "title": "خدمة طلب التفتيش البيئي", "status": "جمع المتطلبات والتحليل", "project_status": "تحت التنفيذ", "priority": "Medium", "quarter": "Q4", "completed": 30.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-06-21", "end_date": "2026-12-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "20333", "title": "خدمة طلب شهادة عدم اعتراض NOC", "status": "جمع المتطلبات والتحليل", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q3", "completed": 15.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-01-14", "end_date": "2026-09-29", "channel": "نظام المشاريع الرأسمالية", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "21281", "title": "استعراض الحركات الأكاديمية السابقة", "status": "الاطلاق", "project_status": "تم الانتهاء", "priority": "High", "quarter": "Q1", "completed": 100.0, "department": "حلول التعليم", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-12-31", "end_date": "2026-02-24", "channel": "توكلنا", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "21287", "title": "سجل المخالفات والعقوبات", "status": "الاطلاق", "project_status": "تم الانتهاء", "priority": "High", "quarter": "Q1", "completed": 100.0, "department": "حلول التعليم", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-12-31", "end_date": "2026-02-24", "channel": "توكلنا", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "21293", "title": "جدول الاختبارات النهائية", "status": "التطوير", "project_status": "تحت التنفيذ", "priority": "High", "quarter": "Q2", "completed": 95.0, "department": "حلول التعليم", "lajna": "لجنة التحول الرقمي", "category": "قريبة من الانتهاء", "start_date": "2025-12-31", "end_date": "2026-05-18", "channel": "توكلنا", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "21295", "title": "استعراض خطة الطالب الأكاديمية", "status": "التطوير", "project_status": "تحت التنفيذ", "priority": "High", "quarter": "Q2", "completed": 95.0, "department": "حلول التعليم", "lajna": "لجنة التحول الرقمي", "category": "قريبة من الانتهاء", "start_date": "2025-12-31", "end_date": "2026-05-18", "channel": "توكلنا", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "21298", "title": "تحديث رقم الآيبان", "status": "التطوير", "project_status": "تحت التنفيذ", "priority": "High", "quarter": "Q2", "completed": 25.0, "department": "حلول التعليم", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2025-12-31", "end_date": "2026-06-29", "channel": "توكلنا", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "21301", "title": "نظام مجالس والترقيات العلمية والابتعاث", "status": "جمع المتطلبات والتحليل", "project_status": "الطرح والترسية", "priority": "High", "quarter": "Q4", "completed": 30.0, "department": "حلول التعليم", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2025-12-31", "end_date": "2026-12-29", "channel": "نظام مجالس الترقيات العلمية والإبتعاث", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "21304", "title": "تطوير نظام إدارة التعلم (المرحلة الأولى) -تحسين نظام بنك الأسئلة - خدمة الغياب ورفع الأعذار الطبية", "status": "التطوير", "project_status": "لم يمول", "priority": "High", "quarter": "Q4", "completed": 30.0, "department": "حلول التعليم", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2025-12-31", "end_date": "2026-12-30", "channel": "لا ينطبق", "task_type": "جديد", "beneficiary": "داخلي/ خارجي"}, {"id": "21307", "title": "تطوير وأتمتة خدمة إصدار تصريح دخول مركبات الطلاب لكليات ومعاهد الهيئة الملكية", "status": "جمع المتطلبات والتحليل", "project_status": "تحت التنفيذ", "priority": "High", "quarter": "Q3", "completed": 5.0, "department": "حلول التعليم", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2025-12-31", "end_date": "2026-08-22", "channel": "معلومات الطلاب الموحد", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "22925", "title": "خدمات الطب الإتصالي الموحد بين الجبيل وينبع", "status": "تم", "project_status": "تم الانتهاء", "priority": "Very High", "quarter": "Q1", "completed": 100.0, "department": "تقنية المعلومات الصحية", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-03-31", "end_date": "2026-02-18", "channel": "", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "22926", "title": "إطلاق خدمات صحية رقمية عبر منصة توكلنا (العمليات الجراحية – ابحث عن طبيب – البطاقة الصحية)", "status": "الاطلاق", "project_status": "تم الانتهاء", "priority": "Medium", "quarter": "Q4", "completed": 80.0, "department": "تقنية المعلومات الصحية", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-01-02", "end_date": "2026-11-29", "channel": "توكلنا", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "22927", "title": "تفعيل الخدمات الذاتية لموظفي البرنامج على تطبيق موارد", "status": "التطوير", "project_status": "تحت التنفيذ", "priority": "Low", "quarter": "Q3", "completed": 80.0, "department": "تقنية المعلومات الصحية", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2025-12-31", "end_date": "2026-09-29", "channel": "", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "22940", "title": "ربط الأجهزة الطبية مع نظام وتين الطبي", "status": "الاختبار ومعالجة الملاحظات", "project_status": "تحت التنفيذ", "priority": "Low", "quarter": "Q4", "completed": 80.0, "department": "تقنية المعلومات الصحية", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-01-28", "end_date": "2026-12-23", "channel": "", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "22962", "title": "مشروع متطلبات الرقابة المالية", "status": "تم", "project_status": "تم الانتهاء", "priority": "High", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-12-31", "end_date": "2026-03-29", "channel": "نظام موارد", "task_type": "تحسين", "beneficiary": "داخلي"}, {"id": "22997", "title": "أتمتتة طلب خدمات الاتصالات", "status": "التطوير", "project_status": "تحت التنفيذ", "priority": "Medium", "quarter": "Q1", "completed": 65.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-03-04", "end_date": "2026-08-15", "channel": "نظام مدينتي", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "22998", "title": "ربط نظام مدينتي مع نظام موارد لرفع التكاليف التشغيلية للأصول", "status": "التطوير", "project_status": "تحت التنفيذ", "priority": "Medium", "quarter": "Q1", "completed": 20.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2025-12-31", "end_date": "2026-09-29", "channel": "نظام مدينتي", "task_type": "تحسين", "beneficiary": "داخلي"}, {"id": "22999", "title": "أتمتتة الفوترة وتفعيل الدفع الإلكتروني (تصريح الحفر والعمل، تصريح تذكرة المردم الصحي، تصريح نقل الأحمال الثقيلة والأحجام الزائدة)", "status": "جمع المتطلبات والتحليل", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q3", "completed": 25.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2025-12-31", "end_date": "2026-09-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "23535", "title": "إدارة عمليات الدفع الإلكتروني وربط أجهزة نقاط البيع بالكامل", "status": "جمع المتطلبات والتحليل", "project_status": "تحت التنفيذ", "priority": "Medium", "quarter": "Q4", "completed": 30.0, "department": "تقنية المعلومات الصحية", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2025-12-31", "end_date": "2026-11-29", "channel": "تطبيق الأجهزة الذكية", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "23716", "title": "اطلاق نظام موارد لبرنامج الخدمات الصحية", "status": "التطوير", "project_status": "تحت التنفيذ", "priority": "High", "quarter": "Q2", "completed": 90.0, "department": "تقنية المعلومات الصحية", "lajna": "لجنة التحول الرقمي", "category": "قريبة من الانتهاء", "start_date": "2026-08-01", "end_date": "2026-08-24", "channel": "", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23798", "title": "خدمة طلب تمديد اتفاقية صناعية مشروطة", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-10-04", "end_date": "2026-03-30", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "23801", "title": "إصدار اتفاقية استثمارية صناعية مشروطة (خدمة تخصيص موقع صناعي)", "status": "تم", "project_status": "لا ينطبق", "priority": "Very High", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2026-01-14", "end_date": "2026-03-30", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي/ خارجي"}, {"id": "23803", "title": "مشاركة بيانات الأراضي الصناعية مع وزارة الصناعة", "status": "الاختبار ومعالجة الملاحظات", "project_status": "لا ينطبق", "priority": "High", "quarter": "Q2", "completed": 90.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قريبة من الانتهاء", "start_date": "2026-04-01", "end_date": "2026-06-29", "channel": "الربط والتكامل مع وزارة الصناعة", "task_type": "جديد", "beneficiary": "داخلي/ خارجي"}, {"id": "23804", "title": "إصدار اتفاقية استثمارية تجارية مشروطة (خدمة تخصيص موقع تجاري)", "status": "الاطلاق", "project_status": "لا ينطبق", "priority": "Very High", "quarter": "Q2", "completed": 90.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قريبة من الانتهاء", "start_date": "2026-01-14", "end_date": "2026-06-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي/ خارجي"}, {"id": "23805", "title": "إصدار اتفاقية استثمارية صناعية (خفيفة / مساندة)", "status": "الاختبار ومعالجة الملاحظات", "project_status": "لا ينطبق", "priority": "Very High", "quarter": "Q2", "completed": 80.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-01-14", "end_date": "2026-06-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي/ خارجي"}, {"id": "23806", "title": "إصدار اتفاقية استثمارية صناعية ( اساسية / ثانوية)", "status": "الاختبار ومعالجة الملاحظات", "project_status": "لا ينطبق", "priority": "Very High", "quarter": "Q2", "completed": 80.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-01-14", "end_date": "2026-06-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي/ خارجي"}, {"id": "23807", "title": "إصدار اتفاقية استثمارية تجارية", "status": "التطوير", "project_status": "لا ينطبق", "priority": "Very High", "quarter": "Q2", "completed": 80.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2025-10-04", "end_date": "2026-06-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي/ خارجي"}, {"id": "23809", "title": "إصدار اتفاقية استثمارية سكنية", "status": "الاختبار ومعالجة الملاحظات", "project_status": "لا ينطبق", "priority": "Very High", "quarter": "Q2", "completed": 95.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قريبة من الانتهاء", "start_date": "2026-02-13", "end_date": "2026-06-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي/ خارجي"}, {"id": "23811", "title": "اصدار الاتفاقية الاستثمارية من مشروطة الى نهائية", "status": "التطوير", "project_status": "لا ينطبق", "priority": "Very High", "quarter": "Q2", "completed": 50.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-02-25", "end_date": "2026-06-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي/ خارجي"}, {"id": "23815", "title": "خدمة طلب تعديل اتفاقية استثمارية مشروطة (تجارية / سكنية)", "status": "التطوير", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q2", "completed": 30.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-03-24", "end_date": "2026-06-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "23818", "title": "تخصيص الأراضي المؤقتة للمشاريع الصناعية", "status": "التطوير", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q2", "completed": 40.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-04-03", "end_date": "2026-06-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "23828", "title": "خدمة تخصيص أرض في المنطقة الاقتصادية الخاصة", "status": "التطوير", "project_status": "لا ينطبق", "priority": "High", "quarter": "Q2", "completed": 30.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-04-10", "end_date": "2026-06-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "23831", "title": "خدمة طلب تخصيص ممرات المنافع والأنابيب", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "High", "quarter": "Q3", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-06-30", "end_date": "2026-09-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "23832", "title": "إلغاء اتفاقية استثمارية صناعية مشروطة داخليا", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q3", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-06-30", "end_date": "2026-09-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23834", "title": "إلغاء اتفقاية استثمارية (سكنية/تجارية)", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q3", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-06-30", "end_date": "2026-09-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "23837", "title": "تمديد الاتفاقيات المؤقتة للمشاريع الصناعية", "status": "جمع المتطلبات والتحليل", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q3", "completed": 5.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-06-30", "end_date": "2026-09-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "23841", "title": "إنهاء الاتفاقيات المؤقتة للمشاريع الصناعية", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q3", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-06-30", "end_date": "2026-09-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "23844", "title": "تحسينات خدمة تعديل اتفاقية تجارية", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q3", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-06-30", "end_date": "2026-09-29", "channel": "منصة يسير", "task_type": "تحسين", "beneficiary": "داخلي/ خارجي"}, {"id": "23847", "title": "تعديل الاتفاقيات السكنية", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Very Low", "quarter": "Q4", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-06-30", "end_date": "2026-12-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "23849", "title": "تخصيص الأراضي المؤقتة للمشاريع السكنية/التجارية", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q4", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-08-28", "end_date": "2026-12-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "23854", "title": "تكامل الاستعلام عن رخص السلامة الوقائية", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-12-07", "end_date": "2026-03-30", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي/ خارجي"}, {"id": "23856", "title": "خدمة طلب بطاقة صحية", "status": "التطوير", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q2", "completed": 75.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2025-12-07", "end_date": "2026-06-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "23860", "title": "أتمتتة اجراء الغاء الرخص التجارية للسجلات التجارية الملغاة", "status": "الاختبار ومعالجة الملاحظات", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q2", "completed": 80.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-01-31", "end_date": "2026-06-29", "channel": "منصة يسير", "task_type": "تحسين", "beneficiary": "خارجي"}, {"id": "23863", "title": "خدمة طلب تخصيص وحدة سكنية للإيجار", "status": "جمع المتطلبات والتحليل", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q3", "completed": 25.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-02-22", "end_date": "2026-07-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "23866", "title": "خدمة طلب تصريح عربات الطعام", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q3", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-06-30", "end_date": "2026-09-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "23867", "title": "خدمة طلب شهادة تدريب (للبطاقات الصحية)", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q3", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-06-30", "end_date": "2026-09-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "23868", "title": "خدمة طلب مواد (مستلزمات مكتبية)", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Low", "quarter": "Q3", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-06-30", "end_date": "2026-09-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23869", "title": "خدمة طلب تصريح مزاولة نشاط خلال 24 ساعة", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Very Low", "quarter": "Q4", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-09-30", "end_date": "2026-12-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "23870", "title": "خدمة طلب فسح المواد من منشآت الهيئة الملكية", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Very Low", "quarter": "Q4", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-10-03", "end_date": "2026-12-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي/ خارجي"}, {"id": "23871", "title": "خدمة طلب رسوم مرافق الضيافة السياحية", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Very Low", "quarter": "Q4", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-09-30", "end_date": "2026-12-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "23876", "title": "خدمة طلب تسليم وحدة سكنية للإيجار", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Very Low", "quarter": "Q4", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-09-30", "end_date": "2026-12-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23878", "title": "إصدار بطاقات اشتراكات الأندية ( ينبع)", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Very Low", "quarter": "Q4", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-10-03", "end_date": "2026-12-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "23879", "title": "أتمتة خطة العمل السنوية", "status": "التطوير", "project_status": "لا ينطبق", "priority": "Very High", "quarter": "Q2", "completed": 35.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-02-20", "end_date": "2026-06-29", "channel": "نظام خطة العمل السنوية", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23882", "title": "المسارات المالية للتحول إلى نظام الاستحقاق المحاسبي", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-09-30", "end_date": "2026-03-30", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23884", "title": "تحسين دورة العمل الخاصة بالإنتداب", "status": "تم", "project_status": "لا ينطبق", "priority": "High", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2026-01-31", "end_date": "2026-03-30", "channel": "نظام موارد", "task_type": "تحسين", "beneficiary": "داخلي"}, {"id": "23887", "title": "اشعار تنبيهي للمستثمرين قبل صدور الفواتير", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2026-02-16", "end_date": "2026-03-30", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23888", "title": "حوكمة الضريبة داخل امر الصرف", "status": "تم", "project_status": "لا ينطبق", "priority": "High", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2026-02-28", "end_date": "2026-03-30", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23889", "title": "حوكمة الضمانات البنكية و تعديل التقرير الخاص بها", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2026-02-14", "end_date": "2026-03-30", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23891", "title": "تفعيل آلية مناقلات أصول العقود – مشرفي العقود", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2026-02-28", "end_date": "2026-03-30", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23892", "title": "صفحة بحث الفواتير", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q2", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-12-31", "end_date": "2026-05-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23893", "title": "تفعيل آلية مناقلات أصول العقود – للمقاولين", "status": "جمع المتطلبات والتحليل", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q2", "completed": 5.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-03-31", "end_date": "2026-06-29", "channel": "نظام مدينتي", "task_type": "تحسين", "beneficiary": "داخلي"}, {"id": "23897", "title": "تعديل الربط مع منصة تحصيل لفصل الضريبة عن مبلغ الفاتورة", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Very Low", "quarter": "Q3", "completed": 0.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "أخرى", "start_date": "2026-03-29", "end_date": "2026-07-29", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23898", "title": "أتمتتة آلية للإعتراض على المخالفات والغرامات على منصة إيفاء", "status": "التطوير", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q3", "completed": 25.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-03-30", "end_date": "2026-09-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي/ خارجي"}, {"id": "23899", "title": "انشاء وتهيئة وحدات مخصصة لصناديق دعم المدينة", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "High", "quarter": "Q3", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-08-31", "end_date": "2026-09-29", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23900", "title": "أتمتتة إنشاء فواتير الخدمات المدفوعة من نظام يسير داخل نظام الإيرادات بشكل آلي", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q3", "completed": 25.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2025-12-30", "end_date": "2026-09-29", "channel": "نظام موارد", "task_type": "تحسين", "beneficiary": "داخلي/ خارجي"}, {"id": "23901", "title": "خدمة إدراج موظف جديد", "status": "تم", "project_status": "لا ينطبق", "priority": "High", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-12-31", "end_date": "2026-03-30", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23902", "title": "خدمة ارسال إشعار بإعتماد العمل الإضافي", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-09-29", "end_date": "2026-03-30", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23903", "title": "التحسين على خدمة الاجازات", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-12-30", "end_date": "2026-03-30", "channel": "نظام موارد", "task_type": "تحسين", "beneficiary": "داخلي"}, {"id": "23905", "title": "التعديل على خدمة طلب اكمال الدراسة خارج أوقات الدوام الرسمي", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-10-06", "end_date": "2026-03-30", "channel": "نظام موارد", "task_type": "تحسين", "beneficiary": "داخلي"}, {"id": "23907", "title": "خدمة إشعار المدراء بتخصيص مبالغ الانتدابات عبر نظام موارد", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2026-02-27", "end_date": "2026-03-30", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23910", "title": "خدمة إصدار قرارات التكليف والنقل بشكل آلي", "status": "تم", "project_status": "لا ينطبق", "priority": "High", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-12-31", "end_date": "2026-03-30", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23911", "title": "خدمة إشعار بقرب انتهاء التكليف", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2026-01-14", "end_date": "2026-03-30", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23913", "title": "الارشفة الالكترونية لملفات الموظفين", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2026-01-19", "end_date": "2026-03-30", "channel": "نظام وثائق", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23917", "title": "خدمة تغيير الحساب البنكي للموظف", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-07-16", "end_date": "2026-03-30", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23919", "title": "خدمة الترقيات", "status": "الاختبار ومعالجة الملاحظات", "project_status": "لا ينطبق", "priority": "High", "quarter": "Q2", "completed": 90.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قريبة من الانتهاء", "start_date": "2025-08-05", "end_date": "2026-04-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23920", "title": "تحسين منصة إدارة الحضور والانصراف التقارير المتعلقة بها", "status": "الاختبار ومعالجة الملاحظات", "project_status": "لا ينطبق", "priority": "High", "quarter": "Q2", "completed": 90.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قريبة من الانتهاء", "start_date": "2023-12-31", "end_date": "2026-05-20", "channel": "الحضور والإنصراف", "task_type": "تحسين", "beneficiary": "داخلي"}, {"id": "23935", "title": "أتمتة المخالفات والجزاءات – طلبات التبيلغ", "status": "الاطلاق", "project_status": "لا ينطبق", "priority": "Very High", "quarter": "Q2", "completed": 95.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قريبة من الانتهاء", "start_date": "2025-06-29", "end_date": "2026-04-29", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي/ خارجي"}, {"id": "23936", "title": "أتمتة تقييم فترة التجربة", "status": "الاطلاق", "project_status": "لا ينطبق", "priority": "Very High", "quarter": "Q2", "completed": 95.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قريبة من الانتهاء", "start_date": "2026-03-30", "end_date": "2026-04-14", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23937", "title": "أتمتة صرف بدل الانتقال", "status": "الاطلاق", "project_status": "لا ينطبق", "priority": "High", "quarter": "Q2", "completed": 95.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قريبة من الانتهاء", "start_date": "2026-03-30", "end_date": "2026-04-14", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23939", "title": "أتمتة المخالفات والجزاءات -إعداد الجزاء", "status": "التطوير", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q2", "completed": 30.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-04-15", "end_date": "2026-06-22", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23940", "title": "منصة حصر الاحتياج التدريبي المرحلة الثانية", "status": "التطوير", "project_status": "لا ينطبق", "priority": "High", "quarter": "Q3", "completed": 75.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-05-31", "end_date": "2026-08-26", "channel": "منصة حصر الإحتياج التدريبي", "task_type": "تحسين", "beneficiary": "داخلي"}, {"id": "23941", "title": "ربط نظام مدينتي مع موارد لأتمتتة عمليات حسم بدل النقل", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q4", "completed": 70.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2025-12-31", "end_date": "2026-12-29", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23943", "title": "أتمتة إشعار بلوغ السن النظامي للتقاعد", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q3", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-06-30", "end_date": "2026-09-29", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23944", "title": "أتمتة صرف بدل فني", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q3", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-08-15", "end_date": "2026-09-29", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23948", "title": "تحديث الهيكل التنظيمي للهيئة الملكية للجبيل وينبع في أنظمة موارد ومراسلات ووثائق", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "High", "quarter": "Q4", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-11-30", "end_date": "2026-12-29", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23950", "title": "حصر المعاملات والوثائق ونقلها للإدارات  والقطاعات حسب الهيكلة المحدثة حين صدورها", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "High", "quarter": "Q4", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-11-30", "end_date": "2026-12-29", "channel": "مراسلات", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23952", "title": "خدمات الاشعارات على تطبيق موارد​​", "status": "تم", "project_status": "لا ينطبق", "priority": "Low", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2026-02-07", "end_date": "2026-03-30", "channel": "تطبيق موارد", "task_type": "تحسين", "beneficiary": "داخلي"}, {"id": "23954", "title": "منصة جوائز التميز -المرحلة الاولى​​", "status": "تم", "project_status": "لا ينطبق", "priority": "High", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-09-04", "end_date": "2026-03-30", "channel": "منصة جوائز التميز", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23956", "title": "خدمة طلب تنظيم فعالية داخلية", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2026-01-30", "end_date": "2026-03-30", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23958", "title": "خدمة طلب نشر محتوى داخلي", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2026-01-30", "end_date": "2026-03-30", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23959", "title": "خدمات العروض والتخفيضات​", "status": "تم", "project_status": "لا ينطبق", "priority": "Low", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2026-01-30", "end_date": "2026-03-30", "channel": "تطبيق موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23960", "title": "خدمة إضافة بنر الإعلان", "status": "تم", "project_status": "لا ينطبق", "priority": "Low", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2026-02-13", "end_date": "2026-03-30", "channel": "تطبيق موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23961", "title": "منصة جوائز التميز -المرحلة الثانية", "status": "التطوير", "project_status": "لا ينطبق", "priority": "Very High", "quarter": "Q2", "completed": 20.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-03-28", "end_date": "2026-06-29", "channel": "منصة جوائز التميز", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23962", "title": "خدمة طلب ظهور اعلامي", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q3", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-06-30", "end_date": "2026-09-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23963", "title": "خدمة طلب المشاركة في فعالية( خارجية)", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Very Low", "quarter": "Q4", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-10-03", "end_date": "2026-12-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23965", "title": "خدمة طلب الموافقة على شعار جديد", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Very Low", "quarter": "Q4", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-10-03", "end_date": "2026-12-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23966", "title": "خدمة طلب تقييم المشاركة في مسابقة أو جائزة", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Very Low", "quarter": "Q4", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-10-03", "end_date": "2026-12-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23967", "title": "منصة القضايا", "status": "التطوير", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q3", "completed": 20.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-04-07", "end_date": "2026-09-29", "channel": "منصة القضايا", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23968", "title": "خدمة البلاغات (التظلم، التحرش)", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q3", "completed": 0.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "أخرى", "start_date": "", "end_date": "2026-09-29", "channel": "منصة القضايا", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "23969", "title": "خدمة طلب تسجيل وكيل بحري (محلي/ أجنبي)", "status": "التطوير", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q2", "completed": 50.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "متأخرة", "start_date": "2026-02-28", "end_date": "2026-04-29", "channel": "ميناء جازان", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "24161", "title": "خدمة طلب دخول وخروج مواد من السفينة", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q3", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-04-30", "end_date": "2026-07-29", "channel": "ميناء جازان", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "24164", "title": "خدمة طلب تموين السفن (غير الوقود)", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Very Low", "quarter": "Q3", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-05-31", "end_date": "2026-07-29", "channel": "ميناء جازان", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "24165", "title": "أتمتتة استلام المقاولين", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-12-31", "end_date": "2026-03-30", "channel": "نظام موارد", "task_type": "تحسين", "beneficiary": "داخلي/ خارجي"}, {"id": "24172", "title": "أتمتة المحتوى المحلي (منصة جازم)", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-10-09", "end_date": "2026-03-30", "channel": "منصة جازم", "task_type": "تحسين", "beneficiary": "خارجي"}, {"id": "24173", "title": "تطوير اليات مسارات الاعتماد لجميع طلبات الشراء واوامر الشراء", "status": "التطوير", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q2", "completed": 80.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-03-30", "end_date": "2026-06-29", "channel": "نظام موارد", "task_type": "تحسين", "beneficiary": "داخلي"}, {"id": "24176", "title": "تطوير الية عمل سلم الموافقات لطلبات المستودعات", "status": "جمع المتطلبات والتحليل", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q3", "completed": 25.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-03-29", "end_date": "2026-08-30", "channel": "نظام موارد", "task_type": "تحسين", "beneficiary": "داخلي"}, {"id": "24177", "title": "خدمة المنتجات والمواد", "status": "التطوير", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q2", "completed": 50.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-05-23", "end_date": "2026-06-29", "channel": "منصة بيانات الأداء للعقود والمشتريات", "task_type": "تحسين", "beneficiary": "داخلي"}, {"id": "24178", "title": "أتمتتة فتح واقفال الفترات المحاسبية للمستودعات", "status": "جمع المتطلبات والتحليل", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q3", "completed": 30.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-03-30", "end_date": "2026-09-29", "channel": "نظام موارد", "task_type": "تحسين", "beneficiary": "داخلي"}, {"id": "24305", "title": "منصة الاستثمار الموحدة", "status": "التطوير", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q2", "completed": 40.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-04-04", "end_date": "2026-07-29", "channel": "منصة الإستثمار الموحدة", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "24439", "title": "خدمة طلب صيانة على تطبيق توكلنا", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-12-31", "end_date": "2026-04-29", "channel": "توكلنا", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "24464", "title": "التفتيش الموحد", "status": "جمع المتطلبات والتحليل", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q4", "completed": 0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2026-04-18", "end_date": "2026-12-29", "channel": "لا ينطبق", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "24526", "title": "منصة حوكمة البيانات الإستراتيجية", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "", "quarter": "", "completed": 0, "department": "ادارة خدمات تقنية المعلومات بالمركز الرئيس", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "", "end_date": "", "channel": "", "task_type": "", "beneficiary": ""}, {"id": "24533", "title": "تكامل الاستعلام عن الرخص التجارية", "status": "تم", "project_status": "تم الانتهاء", "priority": "High", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2026-02-17", "end_date": "2026-03-30", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "24554", "title": "رفع الأرصدة الافتتاحية للمدن الصناعية على نظام موارد", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q2", "completed": 20.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-04-30", "end_date": "2026-06-29", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "24610", "title": "خدمة تخصيص مركبة", "status": "جمع المتطلبات والتحليل", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q4", "completed": 0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "لم تبدأ", "start_date": "2025-12-31", "end_date": "2026-12-29", "channel": "منصة يسير", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "24618", "title": "الربط مع منصة تحصيل - الخدمات الصحية", "status": "التطوير", "project_status": "", "priority": "Low", "quarter": "", "completed": 10.0, "department": "تقنية المعلومات الصحية", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-03-03", "end_date": "2026-09-29", "channel": "", "task_type": "", "beneficiary": "خارجي"}, {"id": "24629", "title": "تفعيل الاصدار الثالث من نظام الفوترة السعودية", "status": "تم", "project_status": "تم الانتهاء", "priority": "High", "quarter": "Q1", "completed": 100.0, "department": "تقنية المعلومات الصحية", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2026-01-02", "end_date": "2026-03-30", "channel": "", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "24667", "title": "الربط والتكامل مع وزارة الصناعة للاستعلام عن الاتفاقيات الصادرة من الهيئة الملكية", "status": "تم", "project_status": "تم الانتهاء", "priority": "Very High", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-12-31", "end_date": "2026-03-30", "channel": "منصة صناعي", "task_type": "جديد", "beneficiary": "خارجي"}, {"id": "24795", "title": "نماذج التوأمة الرقمية", "status": "جمع المتطلبات والتحليل", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q3", "completed": 5.0, "department": "حلول الأعمال", "lajna": "لجنة التحول الرقمي", "category": "قيد التنفيذ", "start_date": "2026-03-31", "end_date": "2026-09-29", "channel": "نظام نمذجة المباني", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "24834", "title": "أتمتة عمليات حسم بدل النقل على مستخدمي المركبات", "status": "لم تبدأ", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q3", "completed": 0.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "أخرى", "start_date": "2026-06-22", "end_date": "2026-07-29", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "24835", "title": "مشروع الأصول المستودعية", "status": "تم", "project_status": "لا ينطبق", "priority": "Very High", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2025-11-29", "end_date": "2026-03-31", "channel": "تطبيق موارد", "task_type": "جديد", "beneficiary": "داخلي"}, {"id": "24854", "title": "مشروع مسارات الاعتماد لطلبات الصرف (العقود)", "status": "تم", "project_status": "لا ينطبق", "priority": "Medium", "quarter": "Q1", "completed": 100.0, "department": "خدمات تقنية المعلومات المشتركه", "lajna": "لجنة التحول الرقمي", "category": "منتهية", "start_date": "2026-01-13", "end_date": "2026-03-17", "channel": "نظام موارد", "task_type": "جديد", "beneficiary": "داخلي"}];
+let filteredTasks=[...TASKS];
+let currentPage=1;
+const PAGE_SIZE=10;
+let currentDetailView='priority';
+let charts={};
+
+const catColors={'منتهية':'#10b981','قيد التنفيذ':'#0ea5e9','قريبة من الانتهاء':'#f59e0b','لم تبدأ':'#94a3b8','متأخرة':'#ef4444','أخرى':'#cbd5e1'};
+const catLabels={'منتهية':'منتهية','قيد التنفيذ':'قيد التنفيذ','قريبة من الانتهاء':'قريبة من الانتهاء','لم تبدأ':'لم تبدأ','متأخرة':'متأخرة','أخرى':'أخرى'};
+const priorityColors={'Very High':'#ef4444','High':'#f59e0b','Medium':'#0ea5e9','Low':'#10b981','Very Low':'#94a3b8'};
+const priorityLabels={'Very High':'مرتفعة جداً','High':'مرتفعة','Medium':'متوسطة','Low':'منخفضة','Very Low':'منخفضة جداً'};
+const statusColors={'تم':'#10b981','لم تبدأ':'#94a3b8','التطوير':'#0ea5e9','جمع المتطلبات والتحليل':'#8b5cf6','الاختبار ومعالجة الملاحظات':'#f59e0b','الاطلاق':'#06b6d4','معلق':'#ef4444'};
+
+function init(){
+    filterTasks();
+    if(typeof Chart === 'undefined'){
+        document.body.innerHTML = '<div style="padding:50px;text-align:center;font-size:24px;color:red;">Chart.js not loaded!</div>' + document.body.innerHTML;
+        return;
+    }
+    try {
+        setupCharts();
+    } catch(e) {
+        console.error('Setup error:', e);
+        alert('Setup error: ' + e.message);
+    }
+}
+
+function filterTasks(){
+    console.log('filterTasks called');
+    const lajna=document.getElementById('filterLajna').value;
+    const quarter=document.getElementById('filterQuarter').value;
+    const dept=document.getElementById('filterDept').value;
+    const cat=document.getElementById('filterCategory').value;
+    const search=document.getElementById('searchInput').value.toLowerCase();
+    
+    filteredTasks=TASKS.filter(t=>{
+        if(lajna!=='all'&&t.lajna!==lajna)return false;
+        if(quarter!=='all'&&t.quarter!==quarter)return false;
+        if(dept!=='all'&&t.department!==dept)return false;
+        if(cat!=='all'&&t.category!==cat)return false;
+        if(search&&!t.title.toLowerCase().includes(search))return false;
+        return true;
+    });
+    
+    currentPage=1;
+    updateKPIs();
+    updateCharts();
+    renderTable();
+}
+
+function updateKPIs(){
+    const total=filteredTasks.length;
+    const completed=filteredTasks.filter(t=>t.category==='منتهية').length;
+    const inprogress=filteredTasks.filter(t=>t.category==='قيد التنفيذ').length;
+    const notstarted=filteredTasks.filter(t=>t.category==='لم تبدأ').length;
+    const close=filteredTasks.filter(t=>t.category==='قريبة من الانتهاء').length;
+    const delayed=filteredTasks.filter(t=>t.category==='متأخرة').length;
+    document.getElementById('kpiTotal').textContent=total;
+    document.getElementById('kpiCompleted').textContent=completed;
+    document.getElementById('kpiCompletedPct').textContent=total?Math.round(completed/total*100)+'%':'0%';
+    document.getElementById('kpiInProgress').textContent=inprogress;
+    document.getElementById('kpiInProgressPct').textContent=total?Math.round(inprogress/total*100)+'%':'0%';
+    document.getElementById('kpiClose').textContent=close;
+    document.getElementById('kpiClosePct').textContent=total?Math.round(close/total*100)+'%':'0%';
+    document.getElementById('kpiNotStarted').textContent=notstarted;
+    document.getElementById('kpiNotStartedPct').textContent=total?Math.round(notstarted/total*100)+'%':'0%';
+    document.getElementById('kpiDelayed').textContent=delayed;
+    document.getElementById('kpiDelayedPct').textContent=total?Math.round(delayed/total*100)+'%':'0%';
+    const qCounts={Q1:0,Q2:0,Q3:0,Q4:0};
+    filteredTasks.forEach(t=>{if(t.quarter)qCounts[t.quarter]=(qCounts[t.quarter]||0)+1});
+    document.getElementById('q1Count').textContent=qCounts.Q1||0;
+    document.getElementById('q2Count').textContent=qCounts.Q2||0;
+    document.getElementById('q3Count').textContent=qCounts.Q3||0;
+    document.getElementById('q4Count').textContent=qCounts.Q4||0;
+    document.getElementById('tasksCount').textContent='عرض '+filteredTasks.length+' مهمة';
+}
+
+function setupCharts(){
+    if(typeof Chart === 'undefined'){
+        document.body.innerHTML = '<div style="padding:50px;text-align:center;font-size:24px;color:red;">Chart.js not loaded!</div>' + document.body.innerHTML;
+        return;
+    }
+    Chart.defaults.font.family='Tajawal';
+    try {
+    const catCtx=document.getElementById('categoryChart').getContext('2d');
+    charts.category=new Chart(catCtx,{type:'doughnut',data:{labels:[],datasets:[{data:[],backgroundColor:[],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false}}}});
+    const qCtx=document.getElementById('quarterChart').getContext('2d');
+    charts.quarter=new Chart(qCtx,{type:'bar',data:{labels:['Q1','Q2','Q3','Q4'],datasets:[{label:'المهام',data:[0,0,0,0],backgroundColor:['#10b981','#0ea5e9','#f59e0b','#8b5cf6'],borderRadius:8}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:10}}}}});
+    const cCtx=document.getElementById('completionChart').getContext('2d');
+    charts.completion=new Chart(cCtx,{type:'line',data:{labels:['Q1','Q2','Q3','Q4'],datasets:[{label:'% الإنجاز',data:[0,0,0,0],borderColor:'#10b981',backgroundColor:'rgba(16,185,129,0.1)',fill:true,tension:0.4,pointRadius:6,pointBackgroundColor:'#10b981'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}}}}});
+    const dCtx=document.getElementById('departmentChart').getContext('2d');
+    charts.department=new Chart(dCtx,{type:'bar',data:{labels:[],datasets:[{label:'المهام',data:[],backgroundColor:['#10b981','#0ea5e9','#f59e0b','#8b5cf6','#ef4444'],borderRadius:8}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true}}}});
+    const deCtx=document.getElementById('detailChart').getContext('2d');
+    charts.detail=new Chart(deCtx,{type:'bar',data:{labels:[],datasets:[{label:'المهام',data:[],backgroundColor:[],borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});
+    updateCharts();
+    } catch(e) {
+        console.error('Chart error:', e);
+        alert('Chart error: ' + e.message);
+    }
+}
+
+function updateCharts(){
+    const cats=['منتهية','قيد التنفيذ','قريبة من الانتهاء','لم تبدأ','متأخرة','أخرى'];
+    const catData=cats.map(c=>filteredTasks.filter(t=>t.category===c).length);
+    const catColorsArr=cats.map(c=>catColors[c]||'#cbd5e1');
+    charts.category.data.labels=cats.map(c=>catLabels[c]||c);
+    charts.category.data.datasets[0].data=catData;
+    charts.category.data.datasets[0].backgroundColor=catColorsArr;
+    charts.category.update();
+    const legendHTML=cats.filter((c,i)=>catData[i]>0).map(c=>'<div class="flex items-center gap-1"><div class="w-2.5 h-2.5 rounded" style="background:'+(catColors[c])+'"></div><span class="text-xs text-slate-500">'+catLabels[c]+'</span></div>').join('');
+    document.getElementById('categoryLegend').innerHTML=legendHTML;
+    const qData=['Q1','Q2','Q3','Q4'].map(q=>filteredTasks.filter(t=>t.quarter===q).length);
+    charts.quarter.data.datasets[0].data=qData;
+    charts.quarter.update();
+    const compData=['Q1','Q2','Q3','Q4'].map(q=>{
+        const vals=filteredTasks.filter(t=>t.quarter===q&&t.completed>0).map(t=>t.completed);
+        return vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length):0;
+    });
+    charts.completion.data.datasets[0].data=compData;
+    charts.completion.update();
+    const depts=[...new Set(filteredTasks.map(t=>t.department).filter(d=>d))];
+    charts.department.data.labels=depts;
+    charts.department.data.datasets[0].data=depts.map(d=>filteredTasks.filter(t=>t.department===d).length);
+    charts.department.update();
+    updateDetailChart();
+}
+
+function updateDetailChart(){
+    if(currentDetailView==='priority'){
+        const priorities=['Very High','High','Medium','Low','Very Low'];
+        const pData=priorities.map(p=>filteredTasks.filter(t=>t.priority===p).length);
+        charts.detail.data.labels=priorities.map(p=>priorityLabels[p]||p);
+        charts.detail.data.datasets[0].data=pData;
+        charts.detail.data.datasets[0].backgroundColor=priorities.map(p=>priorityColors[p]||'#94a3b8');
+    }else{
+        const statuses=['تم','التطوير','جمع المتطلبات والتحليل','الاختبار ومعالجة الملاحظات','الاطلاق','لم تبدأ','معلق'];
+        charts.detail.data.labels=statuses;
+        charts.detail.data.datasets[0].data=statuses.map(s=>filteredTasks.filter(t=>t.status===s).length);
+        charts.detail.data.datasets[0].backgroundColor=statuses.map(s=>statusColors[s]||'#94a3b8');
+    }
+    charts.detail.update();
+}
+
+function toggleDetailView(view){
+    currentDetailView=view;
+    document.getElementById('btnPriority').className=view==='priority'?'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-white transition-colors':'px-3 py-1 rounded-lg text-xs font-bold bg-slate-200 text-slate-600 transition-colors';
+    document.getElementById('btnStatus').className=view==='status'?'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-white transition-colors':'px-3 py-1 rounded-lg text-xs font-bold bg-slate-200 text-slate-600 transition-colors';
+    updateDetailChart();
+}
+
+function getCategoryClass(cat){
+    return{'منتهية':'status-completed','قيد التنفيذ':'status-inprogress','قريبة من الانتهاء':'status-close','متأخرة':'status-delayed','لم تبدأ':'status-notstarted','أخرى':'status-other'}[cat]||'status-other';
+}
+function getStatusClass(st){
+    return{'تم':'status-completed','التطوير':'status-inprogress','الاختبار ومعالجة الملاحظات':'status-close','الاطلاق':'status-close','معلق':'status-delayed','جمع المتطلبات والتحليل':'status-notstarted','لم تبدأ':'status-notstarted'}[st]||'status-other';
+}
+function getPriorityClass(p){
+    return{'Very High':'priority-vh','High':'priority-h','Medium':'priority-m','Low':'priority-l','Very Low':'priority-vl'}[p]||'priority-m';
+}
+function getPriorityLabel(p){
+    return priorityLabels[p]||p;
+}
+
+function renderTable(){
+    const start=(currentPage-1)*PAGE_SIZE;
+    const pageTasks=filteredTasks.slice(start,start+PAGE_SIZE);
+    const tbody=document.getElementById('tasksTableBody');
+    tbody.innerHTML=pageTasks.map((t,i)=>{
+        const progressColor=t.completed>=90?'bg-emerald-500':t.completed>=50?'bg-blue-500':t.completed>0?'bg-amber-500':'bg-slate-300';
+        return '<tr class="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">'+
+            '<td class="px-4 py-3 text-xs font-medium text-slate-400">'+t.id+'</td>'+
+            '<td class="px-4 py-3"><p class="text-sm font-medium text-slate-900 max-w-[240px] truncate" title="'+t.title.replace(/"/g,'&quot;')+'">'+t.title+'</p></td>'+
+            '<td class="px-4 py-3"><span class="text-xs px-2 py-0.5 rounded-full '+getCategoryClass(t.category)+'">'+t.category+'</span></td>'+
+            '<td class="px-4 py-3"><span class="text-xs px-2 py-0.5 rounded-full '+getStatusClass(t.status)+'">'+t.status+'</span></td>'+
+            '<td class="px-4 py-3 text-xs font-bold text-slate-600">'+t.quarter+'</td>'+
+            '<td class="px-4 py-3"><span class="priority-badge '+getPriorityClass(t.priority)+'">'+getPriorityLabel(t.priority)+'</span></td>'+
+            '<td class="px-4 py-3 text-xs text-slate-600 max-w-[140px] truncate" title="'+t.department+'">'+t.department+'</td>'+
+            '<td class="px-4 py-3"><div class="flex items-center gap-2"><div class="w-16 h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full rounded-full '+progressColor+'" style="width:'+t.completed+'%"></div></div><span class="text-xs font-bold text-slate-600">'+t.completed+'%</span></div></td>'+
+            '<td class="px-4 py-3 text-xs text-slate-500">'+(t.end_date||'-')+'</td>'+
+        '</tr>';
+    }).join('');
+    const totalPages=Math.ceil(filteredTasks.length/PAGE_SIZE);
+    let pagHTML='';
+    if(totalPages>1){
+        pagHTML+='<button onclick="goToPage('+Math.max(1,currentPage-1)+')" class="w-8 h-8 rounded-lg '+(currentPage===1?'bg-slate-100 text-slate-400':'bg-slate-200 text-slate-600 hover:bg-slate-300')+' flex items-center justify-center text-xs font-bold transition-colors">&rsaquo;</button>';
+        for(let p=1;p<=totalPages;p++){
+            if(p===1||p===totalPages||(p>=currentPage-1&&p<=currentPage+1)){
+                pagHTML+='<button onclick="goToPage('+p+')" class="w-8 h-8 rounded-lg '+(p===currentPage?'bg-emerald-500 text-white':'bg-slate-100 text-slate-600 hover:bg-slate-200')+' flex items-center justify-center text-xs font-bold transition-colors">'+p+'</button>';
+            }else if(p===currentPage-2||p===currentPage+2){
+                pagHTML+='<span class="w-8 h-8 flex items-center justify-center text-xs text-slate-400">...</span>';
+            }
+        }
+        pagHTML+='<button onclick="goToPage('+Math.min(totalPages,currentPage+1)+')" class="w-8 h-8 rounded-lg '+(currentPage===totalPages?'bg-slate-100 text-slate-400':'bg-slate-200 text-slate-600 hover:bg-slate-300')+' flex items-center justify-center text-xs font-bold transition-colors">&lsaquo;</button>';
+    }
+    document.getElementById('pagination').innerHTML=pagHTML;
+}
+function goToPage(p){currentPage=p;renderTable();}
+function resetFilters(){
+    document.getElementById('filterLajna').value='لجنة التحول الرقمي';
+    document.getElementById('filterQuarter').value='all';
+    document.getElementById('filterDept').value='all';
+    document.getElementById('filterCategory').value='all';
+    document.getElementById('searchInput').value='';
+    filterTasks();
+}
+function exportToExcel(){
+    const headers=['الرقم','المهمة','الحالة','التصنيف','الربع','الأولوية','الإدارة','نسبة الإنجاز','تاريخ النهاية','القناة','نوع المهمة','المستفيد'];
+    const rows=filteredTasks.map(t=>[t.id,t.title,t.status,t.category,t.quarter,t.priority,t.department,t.completed+'%',t.end_date,t.channel,t.task_type,t.beneficiary]);
+    let csv='\uFEFF'+headers.join(',')+'\n'+rows.map(r=>r.map(c=>'"'+(c||'').replace(/"/g,'""')+'"').join(',')).join('\n');
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+    const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='مهام_لجنة_التحول_الرقمي.csv';link.click();
+}
+window.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
